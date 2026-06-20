@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KU 감정 기록 및 조언 추천 시스템</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Google Fonts for beautiful Korean typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@300;400;600;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Ambient background shapes for glassmorphism -->
+  <div class="background-decor blob-1"></div>
+  <div class="background-decor blob-2"></div>
+  <div class="background-decor blob-3"></div>
+
+  <div class="app-container">
+    <header class="app-header">
+      <div class="korea-univ-badge">KOREA UNIVERSITY • AI CLASS</div>
+      <h1>마음 온도계 & 조언 추천기</h1>
+      <p class="subtitle">오늘 하루 나의 마음 상태를 기록하고, 나만을 위한 따뜻한 조언 한마디를 만나보세요.</p>
+    </header>
+
+    <main class="app-main">
+      <!-- Left Column: Form -->
+      <section class="left-panel">
+        <div class="card-section form-card">
+          <h2 class="panel-title"><span class="title-decor"></span>오늘 나의 감정 기록하기</h2>
+          <form id="moodForm" onsubmit="return false;">
+            <div class="form-group">
+              <label for="userName">이름</label>
+              <input type="text" id="userName" placeholder="이름을 입력하세요" required autocomplete="off">
+            </div>
+            
+            <div class="form-group">
+              <label>오늘의 감정 키워드</label>
+              <div class="mood-selector-grid">
+                <button type="button" class="mood-select-btn" data-keyword="사랑">
+                  <span class="btn-icon">❤️</span> 사랑
+                </button>
+                <button type="button" class="mood-select-btn" data-keyword="행복">
+                  <span class="btn-icon">✨</span> 행복
+                </button>
+                <button type="button" class="mood-select-btn" data-keyword="가족">
+                  <span class="btn-icon">🏠</span> 가족
+                </button>
+                <button type="button" class="mood-select-btn" data-keyword="슬픔">
+                  <span class="btn-icon">💧</span> 슬픔
+                </button>
+                <button type="button" class="mood-select-btn" data-keyword="외로움">
+                  <span class="btn-icon">🌙</span> 외로움
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="moodDetail">현재 심정 (선택 사항)</label>
+              <textarea id="moodDetail" rows="3" placeholder="지금 어떤 기분인지, 무슨 일이 있었는지 편하게 적어보세요..."></textarea>
+            </div>
+
+            <!-- API Settings Panel (Collapsible) -->
+            <div class="api-settings-panel">
+              <div class="settings-header" id="settingsToggle">
+                <span class="settings-title">⚙️ API 설정 (Gemini AI)</span>
+                <span class="toggle-icon">▼</span>
+              </div>
+              <div class="settings-body" id="settingsBody" style="display: none;">
+                <div class="form-group" style="margin-bottom: 10px;">
+                  <label for="apiKeyInput" style="font-size: 0.75rem;">API Key</label>
+                  <div class="api-input-container">
+                    <input type="password" id="apiKeyInput" placeholder="Gemini API Key를 입력하세요" autocomplete="off">
+                    <button type="button" id="saveApiKeyBtn" class="action-btn primary-btn save-key-btn">저장</button>
+                  </div>
+                </div>
+                <p class="settings-help">API 키가 설정되면 Gemini가 맞춤 위로글을 자동 생성합니다. 비워두면 advice.csv 명언을 불러옵니다.</p>
+              </div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="action-btn primary-btn submit-btn">
+              <span class="btn-icon">✍️</span> 감정 기록하고 조언 구하기
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right Column: Advice & History Log -->
+      <section class="right-panel">
+        <!-- Advice Display -->
+        <div class="card-section advice-card-container">
+          <h2 class="panel-title"><span class="title-decor"></span>마음의 조언 카드</h2>
+          
+          <div class="advice-card" id="adviceCard">
+            <div class="card-quote-mark">“</div>
+            <div class="advice-content-container">
+              <p id="adviceText" class="advice-text">감정을 기록하거나 키워드를 선택하면,<br>마음을 울리는 위로와 성장의 한마디가 피어납니다.</p>
+            </div>
+            <div class="advice-meta" id="adviceMeta">
+              <span class="advice-author" id="adviceAuthor"></span>
+              <span class="advice-tag" id="adviceTag"></span>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button id="copyBtn" class="action-btn secondary-btn" disabled>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              조언 복사하기
+            </button>
+            <button id="reRecommendBtn" class="action-btn secondary-btn" disabled>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+              </svg>
+              다른 조언 보기
+            </button>
+          </div>
+        </div>
+
+        <!-- History Display -->
+        <div class="card-section history-card">
+          <div class="history-header">
+            <h2 class="panel-title"><span class="title-decor"></span>최근 감정 히스토리</h2>
+            <button id="downloadCsvBtn" class="action-btn secondary-btn csv-download-btn">
+              <span class="btn-icon">📥</span> CSV 다운로드
+            </button>
+          </div>
+          <div class="history-table-container">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>이름</th>
+                  <th>기분</th>
+                  <th>상세 심정</th>
+                  <th>기록 시간</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr>
+                  <td colspan="4" class="no-data">로딩 중이거나 아직 기록된 감정이 없습니다. 첫 기록을 작성해보세요!</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Data synced with <span class="highlight">localStorage</span> & <span class="highlight">advice.csv</span> • Developed by KU Korean Literature Dept.</p>
+      <div id="toast" class="toast">조언이 클립보드에 복사되었습니다.</div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
